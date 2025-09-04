@@ -31,7 +31,12 @@ import org.apache.parquet.io.InputFile;
 /**
  * Read Protobuf records from a Parquet file.
  */
-public class ProtoParquetReader<T extends MessageOrBuilder> extends ParquetReader<T> {
+public class ProtoParquetReader<T extends MessageOrBuilder> {
+
+  // Private constructor to prevent instantiation - use Builder pattern
+  private ProtoParquetReader() {
+    throw new UnsupportedOperationException("Please use ProtoParquetReader.builder() instead");
+  }
 
   public static <T> ParquetReader.Builder<T> builder(Path file) {
     return new ProtoParquetReader.Builder<T>(file);
@@ -49,28 +54,7 @@ public class ProtoParquetReader<T extends MessageOrBuilder> extends ParquetReade
     return new ProtoParquetReader.Builder<T>(file).setIgnoreUnknownFields(ignoreUnknownFields);
   }
 
-  /**
-   * @param file a file path
-   * @throws IOException if there is an error while reading
-   * @deprecated use {@link #builder(Path)}
-   */
-  @Deprecated
-  @SuppressWarnings("unchecked")
-  public ProtoParquetReader(Path file) throws IOException {
-    super(file, new ProtoReadSupport());
-  }
 
-  /**
-   * @param file         a file path
-   * @param recordFilter an unbound record filter
-   * @throws IOException if there is an error while reading
-   * @deprecated use {@link #builder(Path)}
-   */
-  @Deprecated
-  @SuppressWarnings("unchecked")
-  public ProtoParquetReader(Path file, UnboundRecordFilter recordFilter) throws IOException {
-    super(file, new ProtoReadSupport(), recordFilter);
-  }
 
   private static class Builder<T> extends ParquetReader.Builder<T> {
 

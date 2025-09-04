@@ -37,7 +37,12 @@ import org.apache.parquet.io.InputFile;
  *
  * @param <T> the Java type of records created by this reader
  */
-public class AvroParquetReader<T> extends ParquetReader<T> {
+public class AvroParquetReader<T> {
+
+  // Private constructor to prevent instantiation - use Builder pattern
+  private AvroParquetReader() {
+    throw new UnsupportedOperationException("Please use AvroParquetReader.builder() instead");
+  }
 
   /**
    * @param file a file path
@@ -106,50 +111,9 @@ public class AvroParquetReader<T> extends ParquetReader<T> {
     return new Builder<GenericRecord>(file).withDataModel(GenericData.get()).build();
   }
 
-  /**
-   * @param file a file path
-   * @throws IOException if there is an error while reading
-   * @deprecated will be removed in 2.0.0; use {@link #builder(InputFile)} instead.
-   */
-  @Deprecated
-  public AvroParquetReader(Path file) throws IOException {
-    super(file, new AvroReadSupport<T>());
-  }
 
-  /**
-   * @param file                a file path
-   * @param unboundRecordFilter an unbound record filter (from the old filter API)
-   * @throws IOException if there is an error while reading
-   * @deprecated will be removed in 2.0.0; use {@link #builder(InputFile)} instead.
-   */
-  @Deprecated
-  public AvroParquetReader(Path file, UnboundRecordFilter unboundRecordFilter) throws IOException {
-    super(file, new AvroReadSupport<T>(), unboundRecordFilter);
-  }
 
-  /**
-   * @param conf a configuration
-   * @param file a file path
-   * @throws IOException if there is an error while reading
-   * @deprecated will be removed in 2.0.0; use {@link #builder(InputFile)} instead.
-   */
-  @Deprecated
-  public AvroParquetReader(Configuration conf, Path file) throws IOException {
-    super(conf, file, new AvroReadSupport<T>());
-  }
 
-  /**
-   * @param conf                a configuration
-   * @param file                a file path
-   * @param unboundRecordFilter an unbound record filter (from the old filter API)
-   * @throws IOException if there is an error while reading
-   * @deprecated will be removed in 2.0.0; use {@link #builder(InputFile)} instead.
-   */
-  @Deprecated
-  public AvroParquetReader(Configuration conf, Path file, UnboundRecordFilter unboundRecordFilter)
-      throws IOException {
-    super(conf, file, new AvroReadSupport<T>(), unboundRecordFilter);
-  }
 
   public static class Builder<T> extends ParquetReader.Builder<T> {
 

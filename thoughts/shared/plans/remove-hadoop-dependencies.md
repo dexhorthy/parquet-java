@@ -256,10 +256,10 @@ Remove all 4 deprecated constructors from ParquetReader that use Hadoop Path/Con
 ### Success Criteria:
 
 #### Automated Verification:
-- [ ] ParquetReader compiles: `hack/compile.sh hadoop`
-- [ ] All subclasses compile: `hack/compile.sh writers`
-- [ ] Unit tests pass: `hack/test.sh hadoop`
-- [ ] Test application verification: `hack/verify-phase.sh 3`
+- [x] ParquetReader compiles: `hack/compile.sh hadoop`
+- [x] All subclasses compile: `hack/compile.sh writers`
+- [x] Unit tests pass: `hack/test.sh hadoop`
+- [x] Test application verification: `hack/verify-phase.sh 3`
 
 **STOP AND ASK THE HUMAN FOR VERIFICATION BEFORE PROCEEDING TO PHASE 4**
 

@@ -4,6 +4,31 @@
 set -e
 source "$(dirname "$0")/env.sh"
 
+# Color codes
+GREEN='\033[0;32m'
+RED='\033[0;31m'
+NC='\033[0m' # No Color
+
+# Run command silently, show output only on failure
+run_silent() {
+    local description="$1"
+    local command="$2"
+    
+    local tmp_file=$(mktemp)
+    if eval "$command" > "$tmp_file" 2>&1; then
+        printf "  ${GREEN}✓${NC} %s\n" "$description"
+        rm -f "$tmp_file"
+        return 0
+    else
+        local exit_code=$?
+        printf "  ${RED}✗${NC} %s\n" "$description"
+        printf "${RED}Command failed: %s${NC}\n" "$command"
+        cat "$tmp_file"
+        rm -f "$tmp_file"
+        return $exit_code
+    fi
+}
+
 usage() {
     echo "Usage: $0 [module|test-class] [options]"
     echo ""

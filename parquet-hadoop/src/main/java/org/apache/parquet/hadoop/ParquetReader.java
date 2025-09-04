@@ -59,66 +59,10 @@ public class ParquetReader<T> implements Closeable {
 
   private InternalParquetRecordReader<T> reader;
 
-  /**
-   * @param file        the file to read
-   * @param readSupport to materialize records
-   * @throws IOException if there is an error while reading
-   * @deprecated use {@link #builder(ReadSupport, Path)}
-   */
-  @Deprecated
-  public ParquetReader(Path file, ReadSupport<T> readSupport) throws IOException {
-    this(new Configuration(), file, readSupport, FilterCompat.NOOP);
-  }
 
-  /**
-   * @param conf        the configuration
-   * @param file        the file to read
-   * @param readSupport to materialize records
-   * @throws IOException if there is an error while reading
-   * @deprecated use {@link #builder(ReadSupport, Path)}
-   */
-  @Deprecated
-  public ParquetReader(Configuration conf, Path file, ReadSupport<T> readSupport) throws IOException {
-    this(conf, file, readSupport, FilterCompat.NOOP);
-  }
 
-  /**
-   * @param file                the file to read
-   * @param readSupport         to materialize records
-   * @param unboundRecordFilter the filter to use to filter records
-   * @throws IOException if there is an error while reading
-   * @deprecated use {@link #builder(ReadSupport, Path)}
-   */
-  @Deprecated
-  public ParquetReader(Path file, ReadSupport<T> readSupport, UnboundRecordFilter unboundRecordFilter)
-      throws IOException {
-    this(new Configuration(), file, readSupport, FilterCompat.get(unboundRecordFilter));
-  }
 
-  /**
-   * @param conf                the configuration
-   * @param file                the file to read
-   * @param readSupport         to materialize records
-   * @param unboundRecordFilter the filter to use to filter records
-   * @throws IOException if there is an error while reading
-   * @deprecated use {@link #builder(ReadSupport, Path)}
-   */
-  @Deprecated
-  public ParquetReader(
-      Configuration conf, Path file, ReadSupport<T> readSupport, UnboundRecordFilter unboundRecordFilter)
-      throws IOException {
-    this(conf, file, readSupport, FilterCompat.get(unboundRecordFilter));
-  }
 
-  private ParquetReader(Configuration conf, Path file, ReadSupport<T> readSupport, FilterCompat.Filter filter)
-      throws IOException {
-    this(
-        Collections.singletonList((InputFile) HadoopInputFile.fromPath(file, conf)),
-        HadoopReadOptions.builder(conf, file)
-            .withRecordFilter(Objects.requireNonNull(filter, "filter cannot be null"))
-            .build(),
-        readSupport);
-  }
 
   private ParquetReader(List<InputFile> files, ParquetReadOptions options, ReadSupport<T> readSupport)
       throws IOException {
