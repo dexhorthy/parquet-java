@@ -167,7 +167,7 @@ public class HadoopFreeTest {
 ### Success Criteria:
 
 #### Automated Verification:
-- [x] Run baseline test script: `cd test-app && chmod +x test-baseline.sh && ./test-baseline.sh 1`
+- [x] Run baseline test script: `hack/verify-phase.sh 1`
 
 #### Manual Verification:
 - [x] JAR size is ~80MB (baseline with Hadoop - includes all dependencies)
@@ -220,10 +220,10 @@ Remove all 8 deprecated constructors from ParquetWriter that use Hadoop Path/Con
 ### Success Criteria:
 
 #### Automated Verification:
-- [x] ParquetWriter compiles without deprecated constructors: `mvn clean compile -pl parquet-hadoop`
-- [x] All subclasses compile: `mvn clean compile -pl parquet-avro,parquet-protobuf,parquet-thrift`
+- [x] ParquetWriter compiles without deprecated constructors: `hack/compile.sh hadoop`
+- [x] All subclasses compile: `hack/compile.sh writers`
 - [x] Tests using deprecated constructors removed/disabled
-- [x] Test application verification: `cd test-app && ./test-baseline.sh 2`
+- [x] Test application verification: `hack/verify-phase.sh 2`
 
 **STOP AND ASK THE HUMAN FOR VERIFICATION BEFORE PROCEEDING TO PHASE 3**
 
@@ -256,10 +256,10 @@ Remove all 4 deprecated constructors from ParquetReader that use Hadoop Path/Con
 ### Success Criteria:
 
 #### Automated Verification:
-- [ ] ParquetReader compiles: `mvn clean compile -pl parquet-hadoop`
-- [ ] All subclasses compile: `mvn clean compile -pl parquet-avro,parquet-protobuf,parquet-thrift`
-- [ ] Unit tests pass: `mvn test -pl parquet-hadoop`
-- [ ] Test application verification: `cd test-app && ./test-baseline.sh 3`
+- [ ] ParquetReader compiles: `hack/compile.sh hadoop`
+- [ ] All subclasses compile: `hack/compile.sh writers`
+- [ ] Unit tests pass: `hack/test.sh hadoop`
+- [ ] Test application verification: `hack/verify-phase.sh 3`
 
 **STOP AND ASK THE HUMAN FOR VERIFICATION BEFORE PROCEEDING TO PHASE 4**
 
@@ -297,10 +297,10 @@ Remove direct Hadoop imports from ParquetWriter and update Builder to not use Ha
 ### Success Criteria:
 
 #### Automated Verification:
-- [ ] ParquetWriter compiles without Hadoop imports: `mvn clean compile -pl parquet-hadoop`
-- [ ] No references to org.apache.hadoop in ParquetWriter: `grep -c "org.apache.hadoop" ParquetWriter.java` returns 0
-- [ ] Unit tests pass: `mvn test -pl parquet-hadoop`
-- [ ] Test application verification: `cd test-app && ./test-baseline.sh 4`
+- [ ] ParquetWriter compiles without Hadoop imports: `hack/compile.sh hadoop`
+- [ ] No references to org.apache.hadoop in ParquetWriter: verified by `hack/verify-phase.sh 4`
+- [ ] Unit tests pass: `hack/test.sh hadoop`
+- [ ] Test application verification: `hack/verify-phase.sh 4`
 
 **STOP AND ASK THE HUMAN FOR VERIFICATION BEFORE PROCEEDING TO PHASE 5**
 
@@ -341,10 +341,10 @@ Remove direct Hadoop imports from ParquetReader and update Builder to use NIO fo
 ### Success Criteria:
 
 #### Automated Verification:
-- [ ] ParquetReader compiles without Hadoop imports: `mvn clean compile -pl parquet-hadoop`
-- [ ] No references to org.apache.hadoop in ParquetReader: `grep -c "org.apache.hadoop" ParquetReader.java` returns 0
-- [ ] Unit tests pass: `mvn test -pl parquet-hadoop`
-- [ ] Test application verification: `cd test-app && ./test-baseline.sh 5`
+- [ ] ParquetReader compiles without Hadoop imports: `hack/compile.sh hadoop`
+- [ ] No references to org.apache.hadoop in ParquetReader: verified by `hack/verify-phase.sh 5`
+- [ ] Unit tests pass: `hack/test.sh hadoop`
+- [ ] Test application verification: `hack/verify-phase.sh 5`
 
 **STOP AND ASK THE HUMAN FOR VERIFICATION BEFORE PROCEEDING TO PHASE 6**
 
@@ -388,11 +388,11 @@ try {
 ### Success Criteria:
 
 #### Automated Verification:
-- [ ] AvroWriteSupport compiles: `mvn clean compile -pl parquet-avro`
-- [ ] AvroReadSupport compiles: `mvn clean compile -pl parquet-avro`
-- [ ] No Hadoop imports in support classes: `grep -c "ReflectionUtils" parquet-avro/src/main/java/org/apache/parquet/avro/*.java` returns 0
-- [ ] Avro tests pass: `mvn test -pl parquet-avro`
-- [ ] Test application verification: `cd test-app && ./test-baseline.sh 6`
+- [ ] AvroWriteSupport compiles: `hack/compile.sh avro`
+- [ ] AvroReadSupport compiles: `hack/compile.sh avro`
+- [ ] No ReflectionUtils usage: verified by `hack/verify-phase.sh 6`
+- [ ] Avro tests pass: `hack/test.sh avro`
+- [ ] Test application verification: `hack/verify-phase.sh 6`
 
 **STOP AND ASK THE HUMAN FOR VERIFICATION BEFORE PROCEEDING TO PHASE 7**
 
@@ -430,10 +430,10 @@ package org.apache.parquet;
 ### Success Criteria:
 
 #### Automated Verification:
-- [ ] parquet-common compiles with ParquetWriter: `mvn clean compile -pl parquet-common`
-- [ ] parquet-avro compiles with new import: `mvn clean compile -pl parquet-avro`
-- [ ] All tests pass: `mvn test -pl parquet-common,parquet-avro`
-- [ ] Test application verification: `cd test-app && ./test-baseline.sh 7`
+- [ ] parquet-common compiles with ParquetWriter: `hack/compile.sh common`
+- [ ] parquet-avro compiles with new import: `hack/compile.sh avro`
+- [ ] All tests pass: `hack/test.sh common && hack/test.sh avro`
+- [ ] Test application verification: `hack/verify-phase.sh 7`
 
 **STOP AND ASK THE HUMAN FOR VERIFICATION BEFORE PROCEEDING TO PHASE 8**
 
@@ -469,10 +469,10 @@ package org.apache.parquet;
 ### Success Criteria:
 
 #### Automated Verification:
-- [ ] parquet-common compiles with ParquetReader: `mvn clean compile -pl parquet-common`
-- [ ] parquet-avro compiles with new import: `mvn clean compile -pl parquet-avro`
-- [ ] All tests pass: `mvn test -pl parquet-common,parquet-avro`
-- [ ] Test application verification: `cd test-app && ./test-baseline.sh 8`
+- [ ] parquet-common compiles with ParquetReader: `hack/compile.sh common`
+- [ ] parquet-avro compiles with new import: `hack/compile.sh avro`
+- [ ] All tests pass: `hack/test.sh common && hack/test.sh avro`
+- [ ] Test application verification: `hack/verify-phase.sh 8`
 
 **STOP AND ASK THE HUMAN FOR VERIFICATION BEFORE PROCEEDING TO PHASE 9**
 
@@ -506,11 +506,11 @@ git mv parquet-hadoop/src/main/java/org/apache/parquet/hadoop/api/ReadSupport.ja
 ### Success Criteria:
 
 #### Automated Verification:
-- [ ] parquet-common compiles with support interfaces: `mvn clean compile -pl parquet-common`
-- [ ] parquet-avro compiles with new interfaces: `mvn clean compile -pl parquet-avro`
-- [ ] All format modules compile: `mvn clean compile -pl parquet-protobuf,parquet-thrift`
-- [ ] Tests pass: `mvn test -pl parquet-common,parquet-avro`
-- [ ] Test application verification: `cd test-app && ./test-baseline.sh 9`
+- [ ] parquet-common compiles with support interfaces: `hack/compile.sh common`
+- [ ] parquet-avro compiles with new interfaces: `hack/compile.sh avro`
+- [ ] All format modules compile: `hack/compile.sh writers`
+- [ ] Tests pass: `hack/test.sh common && hack/test.sh avro`
+- [ ] Test application verification: `hack/verify-phase.sh 9`
 
 **STOP AND ASK THE HUMAN FOR VERIFICATION BEFORE PROCEEDING TO PHASE 10**
 
@@ -540,8 +540,8 @@ Make parquet-hadoop an optional/provided dependency in parquet-avro, allowing us
 ### Success Criteria:
 
 #### Automated Verification:
-- [ ] parquet-avro compiles: `mvn clean compile -pl parquet-avro`
-- [ ] Test application verification: `cd test-app && ./test-baseline.sh 10`
+- [ ] parquet-avro compiles: `hack/compile.sh avro`
+- [ ] Test application verification: `hack/verify-phase.sh 10`
 - [ ] Verify no Hadoop dependencies and size reduction: Script will show "NO HADOOP DEPENDENCIES FOUND!" and JAR size < 100MB
 
 #### Manual Verification:
@@ -581,8 +581,8 @@ du -sh test-app/target/hadoop-free-test-*.jar
 ### Success Criteria:
 
 #### Automated Verification:
-- [ ] All parquet-java tests pass: `mvn clean test`
-- [ ] Final test application verification: `cd test-app && ./test-baseline.sh 11-FINAL`
+- [ ] All parquet-java tests pass: `hack/test.sh all`
+- [ ] Final test application verification: `hack/verify-phase.sh 11`
 - [ ] Script confirms: "NO HADOOP DEPENDENCIES FOUND!" and JAR size < 100MB
 
 #### Manual Verification:

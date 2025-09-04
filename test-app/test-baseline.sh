@@ -20,6 +20,14 @@
 
 set -e
 
+# Source Java environment setup if available
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+ENV_SCRIPT="$SCRIPT_DIR/../hack/env.sh"
+if [ -f "$ENV_SCRIPT" ]; then
+    source "$ENV_SCRIPT"
+    cd "$SCRIPT_DIR"  # Return to test-app directory
+fi
+
 # Color codes
 GREEN='\033[0;32m'
 RED='\033[0;31m'
