@@ -209,6 +209,12 @@ Remove all 8 deprecated constructors from ParquetWriter that use Hadoop Path/Con
 - `parquet-protobuf/src/main/java/org/apache/parquet/proto/ProtoParquetWriter.java`
 - `parquet-thrift/src/main/java/org/apache/parquet/thrift/ThriftParquetWriter.java`
 
+#### 3. Remove or Fix Tests Using Deprecated Constructors
+**Files**: Update test files that use removed constructors
+- `parquet-hadoop/src/test/java/org/apache/parquet/DirectWriterTest.java` - Remove usage of Path-based constructor
+- `parquet-hadoop/src/test/java/org/apache/parquet/hadoop/TestParquetFileWriter.java` - Update to use Builder pattern
+- `parquet-hadoop/src/test/java/org/apache/parquet/hadoop/TestParquetWriterNewPage.java` - Update to use Builder pattern
+
 ### Success Criteria:
 
 #### Automated Verification:

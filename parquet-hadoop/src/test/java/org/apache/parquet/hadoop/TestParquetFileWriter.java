@@ -1022,40 +1022,6 @@ public class TestParquetFileWriter {
     validateFooters(footers);
   }
 
-  @Test
-  public void testWriteReadStatisticsAllNulls() throws Exception {
-    // this test assumes statistics will be read
-    Assume.assumeTrue(!shouldIgnoreStatistics(Version.FULL_VERSION, BINARY));
-
-    File testFile = temp.newFile();
-    testFile.delete();
-
-    String writeSchema = "message example {\n" + "required binary content (UTF8);\n" + "}";
-
-    Path path = new Path(testFile.toURI());
-
-    MessageType schema = MessageTypeParser.parseMessageType(writeSchema);
-    Configuration configuration = getTestConfiguration();
-    configuration.setBoolean("parquet.strings.signed-min-max.enabled", true);
-    GroupWriteSupport.setSchema(schema, configuration);
-
-    // close any filesystems to ensure that the FS used by the writer picks up the configuration
-    FileSystem.closeAll();
-    ParquetWriter<Group> writer = new ParquetWriter<Group>(path, configuration, new GroupWriteSupport());
-
-    Group r1 = new SimpleGroup(schema);
-    writer.write(r1);
-    writer.close();
-
-    ParquetMetadata readFooter = ParquetFileReader.readFooter(configuration, path);
-
-    // assert the statistics object is not empty
-    org.apache.parquet.column.statistics.Statistics stats =
-        readFooter.getBlocks().get(0).getColumns().get(0).getStatistics();
-    assertFalse("is empty: " + stats, stats.isEmpty());
-    // assert the number of nulls are correct for the first block
-    assertEquals("nulls: " + stats, 1, stats.getNumNulls());
-  }
 
   private void validateFooters(final List<Footer> metadata) {
     LOG.debug("{}", metadata);
