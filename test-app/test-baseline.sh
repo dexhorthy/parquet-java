@@ -20,11 +20,36 @@
 
 set -e
 
+# Color codes
+GREEN='\033[0;32m'
+RED='\033[0;31m'
+NC='\033[0m' # No Color
+
+# Run command silently, show output only on failure
+run_silent() {
+    local description="$1"
+    local command="$2"
+    
+    local tmp_file=$(mktemp)
+    if eval "$command" > "$tmp_file" 2>&1; then
+        printf "  ${GREEN}✓${NC} %s\n" "$description"
+        rm -f "$tmp_file"
+        return 0
+    else
+        local exit_code=$?
+        printf "  ${RED}✗${NC} %s\n" "$description"
+        printf "${RED}Command failed: %s${NC}\n" "$command"
+        cat "$tmp_file"
+        rm -f "$tmp_file"
+        return $exit_code
+    fi
+}
+
 PHASE=${1:-"Baseline"}
 echo "=== Phase $PHASE: Test Application Verification ==="
 
 # Build the test app
-mvn clean package
+run_silent "Building test application" "mvn clean package"
 
 # Check jar size
 JAR_SIZE=$(du -sh target/hadoop-free-test-*.jar | cut -f1)
@@ -32,13 +57,21 @@ echo "Shaded JAR size: $JAR_SIZE"
 
 # Check dependencies
 echo "Checking for Hadoop dependencies:"
-HADOOP_COUNT=$(mvn dependency:tree | grep -c hadoop || true)
-if [ $HADOOP_COUNT -gt 0 ]; then
-    echo "Found $HADOOP_COUNT Hadoop dependencies:"
-    mvn dependency:tree | grep hadoop | head -10
+dep_tmp_file=$(mktemp)
+if mvn dependency:tree > "$dep_tmp_file" 2>&1; then
+    printf "  ${GREEN}✓${NC} %s\n" "Generated dependency tree"
+    HADOOP_COUNT=$(grep -c hadoop "$dep_tmp_file" || true)
+    if [ $HADOOP_COUNT -gt 0 ]; then
+        echo "Found $HADOOP_COUNT Hadoop dependencies:"
+        grep hadoop "$dep_tmp_file" | head -10
+    else
+        echo "NO HADOOP DEPENDENCIES FOUND!"
+    fi
 else
-    echo "NO HADOOP DEPENDENCIES FOUND!"
+    printf "  ${RED}✗${NC} %s\n" "Failed to generate dependency tree"
+    cat "$dep_tmp_file"
 fi
+rm -f "$dep_tmp_file"
 
 # Run the test
 echo "Running test application..."
