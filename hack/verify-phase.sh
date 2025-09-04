@@ -116,6 +116,7 @@ case "$PHASE" in
         echo "Verifying Phase 3: ParquetReader deprecated constructors removed"
         verify_compilation "parquet-hadoop" "parquet-hadoop" || SUCCESS=false
         verify_compilation "parquet-avro,parquet-protobuf,parquet-thrift" "reader subclasses" || SUCCESS=false
+        verify_test "parquet-hadoop" "parquet-hadoop" || SUCCESS=false
         verify_test_app || SUCCESS=false
         ;;
     4)

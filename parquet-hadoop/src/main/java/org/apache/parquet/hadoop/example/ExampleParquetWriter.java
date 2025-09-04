@@ -28,6 +28,7 @@ import org.apache.parquet.example.data.Group;
 import org.apache.parquet.hadoop.ParquetWriter;
 import org.apache.parquet.hadoop.api.WriteSupport;
 import org.apache.parquet.hadoop.metadata.CompressionCodecName;
+import org.apache.parquet.hadoop.util.HadoopOutputFile;
 import org.apache.parquet.io.OutputFile;
 import org.apache.parquet.schema.MessageType;
 
@@ -64,7 +65,15 @@ public class ExampleParquetWriter {
     private MessageType type = null;
 
     private Builder(Path file) {
-      super(file);
+      super(convertPathToOutputFile(file));
+    }
+    
+    private static OutputFile convertPathToOutputFile(Path path) {
+      try {
+        return HadoopOutputFile.fromPath(path, new Configuration());
+      } catch (IOException e) {
+        throw new RuntimeException("Failed to convert Path to OutputFile", e);
+      }
     }
 
     private Builder(OutputFile file) {
@@ -79,11 +88,6 @@ public class ExampleParquetWriter {
     @Override
     protected Builder self() {
       return this;
-    }
-
-    @Override
-    protected WriteSupport<Group> getWriteSupport(Configuration conf) {
-      return getWriteSupport((ParquetConfiguration) null);
     }
 
     @Override

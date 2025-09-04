@@ -264,11 +264,6 @@ public class SchemaControlEncryptionTest {
     }
 
     @Override
-    protected WriteSupport<Group> getWriteSupport(Configuration conf) {
-      return getWriteSupport((ParquetConfiguration) null);
-    }
-
-    @Override
     protected WriteSupport<Group> getWriteSupport(ParquetConfiguration conf) {
       return new CryptoGroupWriteSupport();
     }

@@ -22,20 +22,16 @@ import java.io.Closeable;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
-import org.apache.hadoop.conf.Configuration;
-import org.apache.hadoop.fs.Path;
 import org.apache.parquet.bytes.ByteBufferAllocator;
 import org.apache.parquet.column.ParquetProperties;
 import org.apache.parquet.column.ParquetProperties.WriterVersion;
 import org.apache.parquet.compression.CompressionCodecFactory;
-import org.apache.parquet.conf.HadoopParquetConfiguration;
+import org.apache.parquet.conf.PlainParquetConfiguration;
 import org.apache.parquet.conf.ParquetConfiguration;
 import org.apache.parquet.crypto.FileEncryptionProperties;
 import org.apache.parquet.hadoop.api.WriteSupport;
 import org.apache.parquet.hadoop.metadata.CompressionCodecName;
 import org.apache.parquet.hadoop.metadata.ParquetMetadata;
-import org.apache.parquet.hadoop.util.ConfigurationUtil;
-import org.apache.parquet.hadoop.util.HadoopOutputFile;
 import org.apache.parquet.io.OutputFile;
 import org.apache.parquet.schema.MessageType;
 
@@ -60,30 +56,6 @@ public class ParquetWriter<T> implements Closeable {
   private final CompressionCodecFactory codecFactory;
 
 
-  ParquetWriter(
-      OutputFile file,
-      ParquetFileWriter.Mode mode,
-      WriteSupport<T> writeSupport,
-      CompressionCodecName compressionCodecName,
-      long rowGroupSize,
-      boolean validating,
-      Configuration conf,
-      int maxPaddingSize,
-      ParquetProperties encodingProps,
-      FileEncryptionProperties encryptionProperties)
-      throws IOException {
-    this(
-        file,
-        mode,
-        writeSupport,
-        compressionCodecName,
-        rowGroupSize,
-        validating,
-        new HadoopParquetConfiguration(conf),
-        maxPaddingSize,
-        encodingProps,
-        encryptionProperties);
-  }
 
   ParquetWriter(
       OutputFile file,
@@ -209,7 +181,6 @@ public class ParquetWriter<T> implements Closeable {
    */
   public abstract static class Builder<T, SELF extends Builder<T, SELF>> {
     private OutputFile file = null;
-    private Path path = null;
     private FileEncryptionProperties encryptionProperties = null;
     private ParquetConfiguration conf = null;
     private ParquetFileWriter.Mode mode;
@@ -220,9 +191,6 @@ public class ParquetWriter<T> implements Closeable {
     private boolean enableValidation = DEFAULT_IS_VALIDATING_ENABLED;
     private ParquetProperties.Builder encodingPropsBuilder = ParquetProperties.builder();
 
-    protected Builder(Path path) {
-      this.path = path;
-    }
 
     protected Builder(OutputFile path) {
       this.file = path;
@@ -233,32 +201,13 @@ public class ParquetWriter<T> implements Closeable {
      */
     protected abstract SELF self();
 
-    /**
-     * @param conf a configuration
-     * @return an appropriate WriteSupport for the object model.
-     * @deprecated Use {@link #getWriteSupport(ParquetConfiguration)} instead
-     */
-    @Deprecated
-    protected abstract WriteSupport<T> getWriteSupport(Configuration conf);
 
     /**
      * @param conf a configuration
      * @return an appropriate WriteSupport for the object model.
      */
-    protected WriteSupport<T> getWriteSupport(ParquetConfiguration conf) {
-      return getWriteSupport(ConfigurationUtil.createHadoopConfiguration(conf));
-    }
+    protected abstract WriteSupport<T> getWriteSupport(ParquetConfiguration conf);
 
-    /**
-     * Set the {@link Configuration} used by the constructed writer.
-     *
-     * @param conf a {@code Configuration}
-     * @return this builder for method chaining.
-     */
-    public SELF withConf(Configuration conf) {
-      this.conf = new HadoopParquetConfiguration(conf);
-      return self();
-    }
 
     /**
      * Set the {@link ParquetConfiguration} used by the constructed writer.
@@ -643,7 +592,7 @@ public class ParquetWriter<T> implements Closeable {
      */
     public SELF config(String property, String value) {
       if (conf == null) {
-        conf = new HadoopParquetConfiguration();
+        conf = new PlainParquetConfiguration();
       }
       conf.set(property, value);
       return self();
@@ -705,17 +654,19 @@ public class ParquetWriter<T> implements Closeable {
      */
     public ParquetWriter<T> build() throws IOException {
       if (conf == null) {
-        conf = new HadoopParquetConfiguration();
+        conf = new PlainParquetConfiguration();
       }
       ParquetProperties encodingProps = encodingPropsBuilder.build();
       if (codecFactory == null) {
         codecFactory = new CodecFactory(conf, encodingProps.getPageSizeThreshold());
       }
 
+      if (file == null) {
+        throw new IllegalArgumentException("OutputFile must be provided");
+      }
+      
       return new ParquetWriter<>(
-          (file != null)
-              ? file
-              : HadoopOutputFile.fromPath(path, ConfigurationUtil.createHadoopConfiguration(conf)),
+          file,
           mode,
           getWriteSupport(conf),
           codecName,

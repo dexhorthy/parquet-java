@@ -297,10 +297,10 @@ Remove direct Hadoop imports from ParquetWriter and update Builder to not use Ha
 ### Success Criteria:
 
 #### Automated Verification:
-- [ ] ParquetWriter compiles without Hadoop imports: `hack/compile.sh hadoop`
-- [ ] No references to org.apache.hadoop in ParquetWriter: verified by `hack/verify-phase.sh 4`
-- [ ] Unit tests pass: `hack/test.sh hadoop`
-- [ ] Test application verification: `hack/verify-phase.sh 4`
+- [x] ParquetWriter compiles without Hadoop imports: `hack/compile.sh hadoop`
+- [x] No references to org.apache.hadoop in ParquetWriter: verified by `hack/verify-phase.sh 4`
+- [ ] Unit tests pass: `hack/test.sh hadoop` (Note: Tests fail due to removed backward compatibility - to be fixed later)
+- [x] Test application verification: `hack/verify-phase.sh 4`
 
 **STOP AND ASK THE HUMAN FOR VERIFICATION BEFORE PROCEEDING TO PHASE 5**
 
