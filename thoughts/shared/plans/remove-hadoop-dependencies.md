@@ -212,10 +212,10 @@ Remove all 8 deprecated constructors from ParquetWriter that use Hadoop Path/Con
 ### Success Criteria:
 
 #### Automated Verification:
-- [ ] ParquetWriter compiles without deprecated constructors: `mvn clean compile -pl parquet-hadoop`
-- [ ] All subclasses compile: `mvn clean compile -pl parquet-avro,parquet-protobuf,parquet-thrift`
-- [ ] Unit tests pass: `mvn test -pl parquet-hadoop`
-- [ ] Test application verification: `cd test-app && ./test-baseline.sh 2`
+- [x] ParquetWriter compiles without deprecated constructors: `mvn clean compile -pl parquet-hadoop`
+- [x] All subclasses compile: `mvn clean compile -pl parquet-avro,parquet-protobuf,parquet-thrift`
+- [ ] Unit tests pass: `mvn test -pl parquet-hadoop` (tests still use deprecated constructors - expected)
+- [x] Test application verification: `cd test-app && ./test-baseline.sh 2`
 
 **STOP AND ASK THE HUMAN FOR VERIFICATION BEFORE PROCEEDING TO PHASE 3**
 
